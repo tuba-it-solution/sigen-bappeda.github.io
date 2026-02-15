@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Agenda Pimpinan | BAPPEDA</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #0f2a52; /* Biru Gelap Pemerintah */
+            --secondary-color: #f39c12; /* Emas Aksen */
+            --accent-bg: #f4f7fa;
+            --text-dark: #2c3e50;
+        }
+
+        body { font-family: 'Poppins', sans-serif; background-color: var(--accent-bg); color: var(--text-dark); }
+
+        /* Navbar */
+        .navbar { background-color: white; box-shadow: 0 2px 15px rgba(0,0,0,0.05); padding: 15px 0; }
+        .navbar-brand { font-weight: 700; color: var(--primary-color) !important; font-size: 1.3rem; }
+        .nav-link { color: var(--text-dark); font-weight: 500; }
+        .nav-link.active { color: var(--primary-color); font-weight: 600; }
+
+        /* Hero Section */
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #1a4b8c 100%);
+            color: white;
+            padding: 60px 0 40px;
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-section::before {
+            content: ''; position: absolute; top: -50px; right: -50px; width: 200px; height: 200px;
+            background: rgba(255,255,255,0.05); border-radius: 50%;
+        }
+
+        /* Admin Stats Cards */
+        .stat-card {
+            border: none; border-radius: 15px; transition: transform 0.3s;
+            background: white; box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            overflow: hidden; position: relative;
+        }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-icon {
+            position: absolute; right: 15px; top: 15px; font-size: 2.5rem; opacity: 0.1;
+        }
+
+        /* Agenda Cards */
+        .card-agenda {
+            border: none; border-radius: 12px; background: white;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.03); margin-bottom: 20px;
+            transition: all 0.3s ease; border-left: 5px solid var(--primary-color);
+        }
+        .card-agenda:hover { box-shadow: 0 10px 25px rgba(0,0,0,0.08); transform: translateY(-2px); }
+        
+        .date-box {
+            background-color: #eef2f7; border-radius: 10px; padding: 10px;
+            text-align: center; min-width: 80px;
+        }
+        .date-day { font-size: 1.8rem; font-weight: 700; color: var(--primary-color); line-height: 1; }
+        .date-month { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: #7f8c8d; }
+        
+        .badge-bidang { background-color: #e1f0ff; color: #0056b3; font-weight: 600; font-size: 0.75rem; padding: 5px 10px; border-radius: 20px; }
+        
+        /* Floating Action Button */
+        .fab-btn {
+            position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px;
+            border-radius: 50%; background: linear-gradient(45deg, var(--secondary-color), #d35400);
+            color: white; display: flex; align-items: center; justify-content: center;
+            font-size: 24px; box-shadow: 0 4px 15px rgba(243, 156, 18, 0.4); 
+            cursor: pointer; z-index: 1000; transition: transform 0.3s;
+        }
+        .fab-btn:hover { transform: scale(1.1) rotate(90deg); }
+
+        .loader-container { padding: 40px; text-align: center; }
+        .hidden { display: none !important; }
+        
+        /* Utils */
+        .text-justify { text-align: justify; }
+        .search-box { border-radius: 50px; padding-left: 20px; border: 1px solid #ced4da; }
+        .form-select-custom { border-radius: 50px; border: 1px solid #ced4da; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-landmark me-2"></i>AGENDA BAPPEDA
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item me-2">
+                        <span id="dateDisplay" class="nav-link text-muted small"></span>
+                    </li>
+                    <li class="nav-item">
+                        <button id="btnLoginNav" onclick="showLoginModal()" class="btn btn-outline-primary btn-sm px-4 rounded-pill">
+                            <i class="fas fa-sign-in-alt me-1"></i> Login
+                        </button>
+                        <div id="userProfileNav" class="dropdown hidden">
+                            <button class="btn btn-primary btn-sm rounded-pill dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user-circle me-1"></i> <span id="navUsername">Admin</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="#" onclick="logout()"><i class="fas fa-sign-out-alt text-danger me-2"></i> Logout</a></li>
+                            </ul>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero-section text-center">
+        <div class="container">
+            <h2 class="fw-bold mb-1">Agenda Pimpinan</h2>
+            <p class="opacity-75 mb-0">Badan Perencanaan Pembangunan Daerah</p>
+        </div>
+    </section>
+
+    <div class="container">
+        <div id="adminDashboard" class="row g-3 mb-4 hidden">
+            <div class="col-12"><h5 class="fw-bold text-primary"><i class="fas fa-tachometer-alt me-2"></i>Dashboard Pengelola</h5></div>
+            <div class="col-md-4">
+                <div class="stat-card p-3">
+                    <i class="fas fa-calendar-check stat-icon text-primary"></i>
+                    <h6 class="text-muted text-uppercase small fw-bold">Total Agenda</h6>
+                    <h3 class="fw-bold mb-0" id="statTotal">0</h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card p-3">
+                    <i class="fas fa-clock stat-icon text-warning"></i>
+                    <h6 class="text-muted text-uppercase small fw-bold">Hari Ini</h6>
+                    <h3 class="fw-bold mb-0" id="statToday">0</h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card p-3">
+                    <i class="fas fa-user-tag stat-icon text-success"></i>
+                    <h6 class="text-muted text-uppercase small fw-bold">Login Sebagai</h6>
+                    <h4 class="fw-bold mb-0 text-truncate" id="statRole">-</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-8">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 rounded-start-pill ps-3"><i class="fas fa-search text-muted"></i></span>
+                    <input type="text" id="searchInput" class="form-control border-start-0 rounded-end-pill py-2" placeholder="Cari kegiatan, lokasi...">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <select id="filterBidang" class="form-select form-select-custom py-2" onchange="loadAgenda()">
+                    <option value="Semua">Semua Bidang</option>
+                    <option value="Sekretariat">Sekretariat</option>
+                    <option value="Perencanaan">Perencanaan</option>
+                    <option value="Fisik & Prasarana">Fisik & Prasarana</option>
+                    <option value="Ekonomi & SDA">Ekonomi & SDA</option>
+                    <option value="Pemsosbud">Pemsosbud</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="loader" class="loader-container">
+            <div class="spinner-grow text-primary" role="status"></div>
+            <p class="mt-2 text-muted small">Sinkronisasi Data...</p>
+        </div>
+
+        <div id="agendaList" class="pb-5">
+            </div>
+    </div>
+
+    <div id="btnAdd" class="fab-btn hidden" data-bs-toggle="modal" data-bs-target="#modalForm" title="Tambah Agenda">
+        <i class="fas fa-plus"></i>
+    </div>
+
+    <div class="modal fade" id="modalLogin" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">Login Staff</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form onsubmit="event.preventDefault(); prosesLogin();">
+                        <div class="form-floating mb-3">
+                            <input type="text" id="loginUser" class="form-control" placeholder="Username">
+                            <label>Username</label>
+                        </div>
+                        <div class="form-floating mb-3">
+                            <input type="password" id="loginPass" class="form-control" placeholder="Password">
+                            <label>Password</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 fw-bold">Masuk Sistem</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalForm" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title fw-bold"><i class="far fa-edit me-2"></i>Form Agenda Pimpinan</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="formAgenda">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-muted">Tanggal</label>
+                                <input type="date" id="inTanggal" class="form-control" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-bold text-muted">Jam</label>
+                                <input type="time" id="inWaktu" class="form-control" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-bold text-muted">Bidang</label>
+                                <input type="text" id="inBidang" class="form-control bg-light" readonly>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-bold text-muted">Nama Kegiatan</label>
+                                <textarea id="inKegiatan" class="form-control" rows="2" placeholder="Contoh: Rapat Koordinasi Perencanaan..." required></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-muted">Lokasi</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-map-marker-alt"></i></span>
+                                    <input type="text" id="inLokasi" class="form-control" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-muted">Pejabat Pendamping/Hadir</label>
+                                <input type="text" id="inPejabat" class="form-control" placeholder="Cth: Kepala Badan, Sekretaris">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-link text-secondary text-decoration-none" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" onclick="simpanAgenda()" class="btn btn-primary px-4 rounded-pill">Simpan Data</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxV4aIBfZhqPFdGtutr4I5FEDA8IqdUyBgRJikh8Ka_q9vs6PkK6kxuPf68xDeOMFA/exec';
+        
+        let allData = [];
+        let currentUser = JSON.parse(localStorage.getItem('bappeda_user')) || null;
+
+        // Init
+        document.addEventListener("DOMContentLoaded", () => {
+            // Set Tanggal di Navbar
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('dateDisplay').innerText = new Date().toLocaleDateString('id-ID', options);
+
+            checkSession();
+            loadAgenda();
+            
+            document.getElementById('searchInput').addEventListener('keyup', (e) => renderData(e.target.value));
+        });
+
+        // --- Core Functions ---
+
+        function loadAgenda() {
+            document.getElementById('loader').classList.remove('hidden');
+            document.getElementById('agendaList').innerHTML = '';
+
+            fetch(SCRIPT_URL + '?op=read')
+            .then(res => res.json())
+            .then(data => {
+                allData = data.map(row => ({
+                    id: row[0],
+                    tanggalObj: new Date(row[1]),
+                    tanggal: new Date(row[1]).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }),
+                    tglOnly: new Date(row[1]).getDate(),
+                    blnOnly: new Date(row[1]).toLocaleDateString('id-ID', { month: 'short' }),
+                    waktu: new Date(row[2]).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.',':'),
+                    kegiatan: row[3],
+                    lokasi: row[4],
+                    bidang: row[5],
+                    pejabat: row[6],
+                    status: row[7]
+                }));
+                
+                // Sort data: Terbaru paling atas
+                allData.sort((a, b) => b.tanggalObj - a.tanggalObj);
+
+                document.getElementById('loader').classList.add('hidden');
+                updateDashboardStats(); // Update angka dashboard
+                renderData();
+            })
+            .catch(err => {
+                console.error(err);
+                document.getElementById('loader').classList.add('hidden');
+                Swal.fire('Koneksi Error', 'Gagal mengambil data dari server.', 'error');
+            });
+        }
+
+        function renderData(keyword = '') {
+            const container = document.getElementById('agendaList');
+            const filterBidang = document.getElementById('filterBidang').value;
+            container.innerHTML = '';
+
+            let filtered = allData.filter(item => {
+                const searchStr = (item.kegiatan + ' ' + item.lokasi).toLowerCase();
+                const matchSearch = searchStr.includes(keyword.toLowerCase());
+                const matchBidang = filterBidang === 'Semua' || item.bidang === filterBidang;
+                return matchSearch && matchBidang;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-5 text-muted">
+                        <i class="far fa-folder-open fa-3x mb-3 opacity-25"></i>
+                        <p>Tidak ada agenda ditemukan.</p>
+                    </div>`;
+                return;
+            }
+
+            filtered.forEach(item => {
+                // Logic tombol delete
+                let deleteBtn = '';
+                if(currentUser && (currentUser.role === 'Superadmin' || currentUser.role === item.bidang)) {
+                    deleteBtn = `
+                        <button class="btn btn-light text-danger btn-sm position-absolute top-0 end-0 m-2 shadow-sm rounded-circle" 
+                                style="width:32px;height:32px;" onclick="hapusAgenda('${item.id}')" title="Hapus">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>`;
+                }
+
+                let waktuDisplay = item.waktu === 'Invalid Date' ? '--:--' : item.waktu;
+                let isPast = item.tanggalObj < new Date().setHours(0,0,0,0);
+                let opacityClass = isPast ? 'opacity-75' : '';
+                let statusBadge = isPast 
+                    ? `<span class="badge bg-secondary rounded-pill"><i class="fas fa-check me-1"></i>Selesai</span>`
+                    : `<span class="badge bg-success rounded-pill"><i class="fas fa-clock me-1"></i>Terjadwal</span>`;
+
+                const card = `
+                    <div class="card card-agenda ${opacityClass} position-relative">
+                        <div class="card-body p-4">
+                            ${deleteBtn}
+                            <div class="row align-items-center">
+                                <div class="col-auto">
+                                    <div class="date-box">
+                                        <div class="date-day">${item.tglOnly}</div>
+                                        <div class="date-month">${item.blnOnly}</div>
+                                    </div>
+                                </div>
+                                <div class="col ps-3">
+                                    <div class="d-flex justify-content-between align-items-start mb-1">
+                                        <span class="badge-bidang">${item.bidang}</span>
+                                        <small>${statusBadge}</small>
+                                    </div>
+                                    <h5 class="fw-bold mb-2 text-dark">${item.kegiatan}</h5>
+                                    
+                                    <div class="d-flex flex-wrap gap-3 text-secondary small mb-3">
+                                        <span><i class="far fa-clock text-primary me-1"></i> ${waktuDisplay} WIB</span>
+                                        <span><i class="fas fa-map-marker-alt text-danger me-1"></i> ${item.lokasi}</span>
+                                    </div>
+                                    
+                                    <div class="bg-light p-2 rounded small border-start border-3 border-warning">
+                                        <strong class="text-dark">Hadir:</strong> ${item.pejabat}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += card;
+            });
+        }
+
+        // --- Admin Functions ---
+
+        function updateDashboardStats() {
+            if(!currentUser) return;
+            
+            // Hitung Total
+            document.getElementById('statTotal').innerText = allData.length;
+            
+            // Hitung Hari Ini
+            const today = new Date().toDateString();
+            const todayCount = allData.filter(x => x.tanggalObj.toDateString() === today).length;
+            document.getElementById('statToday').innerText = todayCount;
+
+            document.getElementById('statRole').innerText = currentUser.role;
+        }
+
+        function simpanAgenda() {
+            if(!currentUser) return;
+
+            const data = {
+                action: 'insert',
+                tanggal: document.getElementById('inTanggal').value,
+                waktu: document.getElementById('inWaktu').value,
+                bidang: currentUser.role,
+                kegiatan: document.getElementById('inKegiatan').value,
+                lokasi: document.getElementById('inLokasi').value,
+                pejabat: document.getElementById('inPejabat').value
+            };
+
+            if(!data.tanggal || !data.kegiatan) {
+                Swal.fire('Input Kurang', 'Mohon lengkapi Tanggal dan Nama Kegiatan.', 'warning');
+                return;
+            }
+
+            Swal.fire({title: 'Menyimpan...', didOpen: () => Swal.showLoading()});
+
+            fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(data) })
+            .then(res => res.text())
+            .then(resp => {
+                if(resp.includes("Sukses")){
+                    Swal.fire('Berhasil', 'Agenda tersimpan.', 'success');
+                    bootstrap.Modal.getInstance(document.getElementById('modalForm')).hide();
+                    document.getElementById('formAgenda').reset();
+                    loadAgenda();
+                } else {
+                    Swal.fire('Gagal', 'Terjadi kesalahan server.', 'error');
+                }
+            });
+        }
+
+        function hapusAgenda(id) {
+            Swal.fire({
+                title: 'Hapus Agenda?',
+                text: "Data akan dihapus permanen.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                confirmButtonText: 'Ya, Hapus'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Swal.fire({title: 'Menghapus...', didOpen: () => Swal.showLoading()});
+                    fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({action: 'delete', id: id}) })
+                    .then(res => res.text())
+                    .then(() => {
+                        Swal.fire('Terhapus!', 'Agenda dihapus.', 'success');
+                        loadAgenda();
+                    });
+                }
+            })
+        }
+
+        // --- Auth & Session ---
+
+        function prosesLogin() {
+            const user = document.getElementById('loginUser').value;
+            const pass = document.getElementById('loginPass').value;
+
+            Swal.fire({title: 'Autentikasi...', allowOutsideClick: false, didOpen: () => Swal.showLoading()});
+
+            fetch(`${SCRIPT_URL}?op=login&user=${user}&pass=${pass}`)
+            .then(res => res.json())
+            .then(res => {
+                if(res.status) {
+                    Swal.close();
+                    const userData = { user: user, role: res.role };
+                    localStorage.setItem('bappeda_user', JSON.stringify(userData));
+                    currentUser = userData;
+                    
+                    checkSession();
+                    bootstrap.Modal.getInstance(document.getElementById('modalLogin')).hide();
+                    loadAgenda(); // Reload untuk update tombol delete & stats
+                    
+                    const Toast = Swal.mixin({toast: true, position: 'top-end', showConfirmButton: false, timer: 3000});
+                    Toast.fire({icon: 'success', title: `Selamat Datang, ${res.role}`});
+                } else {
+                    Swal.fire('Akses Ditolak', 'Username atau Password salah.', 'error');
+                }
+            });
+        }
+
+        function checkSession() {
+            const navLogin = document.getElementById('btnLoginNav');
+            const navProfile = document.getElementById('userProfileNav');
+            const fab = document.getElementById('btnAdd');
+            const dashboard = document.getElementById('adminDashboard');
+
+            if(currentUser) {
+                navLogin.classList.add('hidden');
+                navProfile.classList.remove('hidden');
+                fab.classList.remove('hidden');
+                dashboard.classList.remove('hidden'); // Tampilkan Dashboard Stats
+                
+                document.getElementById('navUsername').innerText = currentUser.role;
+                document.getElementById('inBidang').value = currentUser.role;
+                if(currentUser.role === 'Superadmin') document.getElementById('inBidang').removeAttribute('readonly');
+            } else {
+                navLogin.classList.remove('hidden');
+                navProfile.classList.add('hidden');
+                fab.classList.add('hidden');
+                dashboard.classList.add('hidden');
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('bappeda_user');
+            currentUser = null;
+            checkSession();
+            loadAgenda();
+            Swal.fire('Logout', 'Sesi diakhiri.', 'info');
+        }
+        
+        function showLoginModal() {
+            new bootstrap.Modal(document.getElementById('modalLogin')).show();
+        }
+    </script>
+</body>
+</html>
